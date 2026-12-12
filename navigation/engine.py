@@ -23,14 +23,34 @@ def _resolve(room, player, unlocked):
 	return room
 
 
-def explore(player, phase, unlocked, start=None, on_back=None) -> bool:
-	"""Generic graph-walk driver. Returns True on phase victory, False on death.
+def run_world(player, world) -> bool:
+	"""Walk the player through the whole world, phase to phase.
+	Returns True when a transition links to None (the world is complete),
+	False if the player dies. Each phase keeps its own unlocked-token list
+	for the whole run, so backtracking remembers what was already done."""
+	unlocked = {phase_id: [] for phase_id in world.phases}
+	phase_id, start = world.entry, None
 
-	start   -- room id to begin in (defaults to phase.entry); used when re-entering
-	           a phase the player has already been through.
-	on_back -- zero-arg callable run when a 'BACK' room is reached (e.g. explore the
-	           previous phase). If it returns False the player died there; otherwise
-	           the player is put back in the room they stepped from."""
+	while True:
+		phase = world.phases[phase_id]
+		result = explore(player, phase, unlocked[phase_id], start)
+		if result == 'LOSE':
+			print(f'You have died in the {phase.name}. Game over.')
+			time.sleep(2)
+			return False
+
+		target = world.links[(phase_id, result)]
+		if target is None:
+			return True
+		phase_id, start = target
+
+
+def explore(player, phase, unlocked, start=None) -> str:
+	"""Walk one phase's room graph. Returns 'LOSE' if the player dies, otherwise
+	the `transition` of the room that ended the phase (e.g. 'VICTORY', 'BACK').
+
+	start -- room id to begin in (defaults to phase.entry); used when re-entering
+	         a phase the player has already been through."""
 	location = start if start is not None else phase.entry
 	previous = None
 
@@ -42,18 +62,12 @@ def explore(player, phase, unlocked, start=None, on_back=None) -> bool:
 		if room.dispenser is not None:
 			handle_dispenser(player, room.dispenser)
 
-		if room.transition == 'VICTORY':
-			print(phase.victory_text)
+		# A transition room's description is the message shown on leaving.
+		if room.transition is not None:
+			for line in room.description:
+				print(line)
 			time.sleep(2)
-			return True
-
-		if room.transition == 'BACK':
-			print(phase.back_text)
-			time.sleep(2)
-			if on_back is not None and on_back() is False:
-				return False
-			location = previous if previous is not None else phase.entry
-			continue
+			return room.transition
 
 		# Encounter, then any location unlock (fires post-fight, like the grid).
 		if room.encounter is not None:
@@ -61,13 +75,16 @@ def explore(player, phase, unlocked, start=None, on_back=None) -> bool:
 			if roll == room.encounter.battle_chance:
 				result = battle_launch(player, room.encounter.enemies)
 				if result == 'LOSE':
-					return False
+					return 'LOSE'
 				if result == 'RETREAT':
 					if previous is not None:
 						location = previous
 					continue
-			if room.unlock is not None:
-				handle_unlock(room.unlock, player, unlocked)
+		if room.unlock is not None:
+			handle_unlock(room.unlock, player, unlocked)
+
+		if room.on_enter is not None:
+			room.on_enter(player)
 
 		# Selection loop: render, take an action, move.
 		moved = False

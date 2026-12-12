@@ -80,7 +80,7 @@ def build_swamp() -> Phase:
 		),
 		'moat_entrance': Room(
 			id='moat_entrance',
-			description=['\n\nThis is the entrance to the moat.\n'],
+			description=['You\'re out of the Swamp! Now about this large moat...\n'],
 			transition='VICTORY',
 		),
 		'clearing': Room(
@@ -156,11 +156,7 @@ def build_swamp() -> Phase:
 			gate=Gate('NEW_WEAPON', chest_open),
 		),
 	}
-	return Phase(
-		entry='entrance',
-		rooms=rooms,
-		victory_text='You\'re out of the Swamp! Now about this large moat...\n',
-	)
+	return Phase(name='swamp', entry='entrance', rooms=rooms)
 
 
 swamp_phase = build_swamp()

@@ -3,7 +3,8 @@
 Transliterated from phases/moat/moat_coordinates.py: every reachable grid cell
 becomes a Room, "HOLDER" filler cells are dropped, and [row][col] links become
 named exits. Enemy ids and battle_chance values are preserved unchanged.
-The grid's 'BACK_TO_SWAMP' cell becomes a room with transition='BACK'."""
+The grid's 'BACK_TO_SWAMP' cell becomes a room with transition='BACK'; where
+each transition leads is defined in phases/world.py."""
 
 from navigation.models import Encounter, Gate, Phase, Room
 
@@ -34,6 +35,7 @@ def build_moat() -> Phase:
 		),
 		'swamp_return': Room(
 			id='swamp_return',
+			description=['You head back to the swamp\n'],
 			transition='BACK',
 		),
 		'crossroads': Room(
@@ -103,16 +105,11 @@ def build_moat() -> Phase:
 		),
 		'castle_door': Room(
 			id='castle_door',
-			description=['\n\nThis is the castle! You win!\n'],
+			description=['You are past the moat! You open the door and step into the castle...\n'],
 			transition='VICTORY',
 		),
 	}
-	return Phase(
-		entry='bridge',
-		rooms=rooms,
-		victory_text='You are past the moat! You open the door and step into the castle...\n',
-		back_text='You head back to the swamp\n',
-	)
+	return Phase(name='moat', entry='bridge', rooms=rooms)
 
 
 moat_phase = build_moat()
