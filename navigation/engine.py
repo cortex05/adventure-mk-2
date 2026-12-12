@@ -23,10 +23,15 @@ def _resolve(room, player, unlocked):
 	return room
 
 
-def explore(player, phase, unlocked) -> bool:
+def explore(player, phase, unlocked, start=None, on_back=None) -> bool:
 	"""Generic graph-walk driver. Returns True on phase victory, False on death.
-	Replaces the per-phase *_loop functions for the swamp prototype."""
-	location = phase.entry
+
+	start   -- room id to begin in (defaults to phase.entry); used when re-entering
+	           a phase the player has already been through.
+	on_back -- zero-arg callable run when a 'BACK' room is reached (e.g. explore the
+	           previous phase). If it returns False the player died there; otherwise
+	           the player is put back in the room they stepped from."""
+	location = start if start is not None else phase.entry
 	previous = None
 
 	while True:
@@ -38,9 +43,17 @@ def explore(player, phase, unlocked) -> bool:
 			handle_dispenser(player, room.dispenser)
 
 		if room.transition == 'VICTORY':
-			print('You\'re out of the Swamp! Now about this large moat...\n')
+			print(phase.victory_text)
 			time.sleep(2)
 			return True
+
+		if room.transition == 'BACK':
+			print(phase.back_text)
+			time.sleep(2)
+			if on_back is not None and on_back() is False:
+				return False
+			location = previous if previous is not None else phase.entry
+			continue
 
 		# Encounter, then any location unlock (fires post-fight, like the grid).
 		if room.encounter is not None:

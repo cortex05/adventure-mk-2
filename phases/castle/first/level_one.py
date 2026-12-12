@@ -5,16 +5,13 @@ from characters.Player import Player
 from directions import nav_options
 from phases.castle.first import level_one_coordinates
 from phases.castle.second.level_two import level_two_loop
-from phases.moat import moat_coordinates
-from phases.moat.moat import moat_loop
-from phases.swamp.swamp import swamp_loop
 from utilities import check_key_items_unlock
 from utility.battle_functions import battle_launch, handle_unlock
 from utility.dispenser_functions import handle_dispenser
 from utility.nav_functions import compass_display, navigation_options, reverse_step, show_stats, use_item_nav
 
 
-def castle_loop(player: Player,  is_running: bool, moat_unlocked_values: list[str], moat_location_coords: list[int],swamp_unlocked_values: list[str], swamp_location_coords: list[int]) -> bool:
+def castle_loop(player: Player, is_running: bool, back_to_bridge) -> bool:
 	last_command = None
 	unlocked_values = []
 	level_two_unlocked_values = []
@@ -48,7 +45,7 @@ def castle_loop(player: Player,  is_running: bool, moat_unlocked_values: list[st
 			reverse_step(last_command, location_coords)
 			print('You head back to the bridge\n')
 			time.sleep(2)
-			moat_result = moat_loop(player, moat_unlocked_values, moat_location_coords, is_running, swamp_unlocked_values, swamp_location_coords)
+			moat_result = back_to_bridge()
 			if moat_result is False:
 				return False
 			continue

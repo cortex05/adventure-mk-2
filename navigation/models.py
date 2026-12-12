@@ -29,7 +29,7 @@ class Room:
 	gate: Gate | None = None
 	dispenser: str | None = None                        # item_type for handle_dispenser
 	unlock: dict | None = None                          # {'value': ..., 'display': ...} for handle_unlock
-	transition: str | None = None                       # e.g. 'VICTORY'
+	transition: str | None = None                       # 'VICTORY' or 'BACK'
 	on_first_enter: list | None = None                  # one-time text (was alt_description)
 	first_token: str | None = None                      # token appended once on_first_enter shows
 
@@ -38,3 +38,5 @@ class Room:
 class Phase:
 	entry: str
 	rooms: dict                                         # room id -> Room
+	victory_text: str = ''                              # printed when a 'VICTORY' room is reached
+	back_text: str = ''                                 # printed when a 'BACK' room is reached

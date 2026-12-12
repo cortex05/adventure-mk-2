@@ -156,7 +156,11 @@ def build_swamp() -> Phase:
 			gate=Gate('NEW_WEAPON', chest_open),
 		),
 	}
-	return Phase(entry='entrance', rooms=rooms)
+	return Phase(
+		entry='entrance',
+		rooms=rooms,
+		victory_text='You\'re out of the Swamp! Now about this large moat...\n',
+	)
 
 
 swamp_phase = build_swamp()
