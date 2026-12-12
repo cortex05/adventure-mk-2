@@ -17,7 +17,8 @@ def main():
 	dragon_battle = final_battle(player)
 	if dragon_battle == True:
 		print('YOU WIN!!!')
-
+	elif dragon_battle is None:
+		print('You fled the Dragon\'s Lair. The kingdom will have to wait for another hero...')
 	else:
 		print('You were so close...')
 	time.sleep(2)
